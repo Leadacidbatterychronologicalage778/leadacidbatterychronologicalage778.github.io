@@ -1,0 +1,32 @@
+PI_BASE) return;
+  let base; try { base = new URL(API_BASE); if(base.protocol!=='https:' || base.username || base.password || base.pathname!=='/' || base.search || base.hash) return; } catch { return; }
+  box.querySelector('#access-wrap').hidden=false; btn.disabled=false;
+  status.textContent='Informe seu código de acesso para gerar a música.';
+  const headers=()=>({'Authorization':'Bearer '+code.value.trim(),'Content-Type':'application/json'});
+  async function call(path,opts={}) { const r=await fetch(base.origin+path,{...opts,headers:headers(),cache:'no-store'});if(!r.ok){if(r.status===401)throw Error('Código de acesso inválido.');if(r.status===429)throw Error('Limite de gerações atingido.');throw Error('Não foi possível concluir. Tente novamente mais tarde.');}return r.json(); }
+  btn.onclick=async()=>{
+    if(!code.value.trim()){status.textContent='Informe seu código de acesso.';return;}
+    if(!confirm('Gerar uma música pode consumir créditos pagos do Mureka. Continuar?'))return;
+    btn.disabled=true; box.querySelector('#direct-output').hidden=true;
+    try {
+      status.textContent='Enviando sua ideia para o Mureka…';
+      const job=await call('/api/songs',{method:'POST',body:JSON.stringify({prompt:document.getElementById('ai-prompt').value})});
+      for(let i=0;i<120;i++){
+        await new Promise(resolve=>setTimeout(resolve,5000));
+        const result=await call('/api/songs/'+encodeURIComponent(job.id));
+        if(result.status==='succeeded'){
+          const url=result.choices?.[0]?.url;if(!url)throw Error('A música ficou pronta, mas o áudio não foi disponibilizado.');
+          box.querySelector('#direct-audio').src=url;box.querySelector('#direct-download').href=url;box.querySelector('#direct-output').hidden=false;status.textContent='Sua música está pronta!';return;
+        }
+        if(['failed','timeouted','cancelled','error','rejected','expired'].includes(result.status))throw Error('A geração não foi concluída no Mureka.');
+        status.textContent='Criando sua música. Isso pode levar alguns minutos…';
+      }
+      status.textContent='A geração demorou mais que o esperado. Consulte o responsável pelo servidor antes de tentar novamente.';
+    }catch(e){status.textContent=e.message || 'Erro de conexão. Verifique o servidor.';}finally{btn.disabled=false;}
+  };
+})();
+
+</script><script>
+(()=>{const input=document.getElementById('spotify-query');const link=document.getElementById('spotify-search-link');const update=()=>{const q=input.value.trim();link.href='https://open.spotify.com/search'+(q?'/'+encodeURIComponent(q):'');};input.addEventListener('input',update);input.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();update();link.click();}});})();
+</script><script>
+(()=>{const sec=document.createElement('section');sec.className='studio';sec.setAttribute('aria-label','Ouvir no Spotify');sec.innerHTML='<h2>Ouça no Spotify</h2><p>Toque no player para ouvir o Top 50 Brasil. Para outra música ou playlist, cole um link do Spotify abaixo. A reprodução depende do Spotify e pode ser uma prévia.</p><iframe id="spotify-player" style="border:0;border-radius:12px;width:100%;height:352px" title="Player do Spotify" src="https://open.spotify.com/embed/playlist/37i9dQZEVXbMXbN3EUUhlg" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe><label>Link de música, álbum, artista ou playlist<input id="spotify-url" type="url" placeholder="https://open.spotify.com/track/
