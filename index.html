@@ -1,1 +1,156 @@
-<!doctype html><html lang="pt-br"><head><meta charset="utf-8"><title>Site do luanzin_prime</title></head><body><p>Carregando o site de música…</p><script>Promise.all(Array.from({length:12},(_,i)=>fetch("part"+i+".txt").then(r=>{if(!r.ok)throw Error();return r.text()}))).then(a=>{document.open();document.write(a.join(""));document.close();document.title="Site do luanzin_prime";document.querySelector(".logo").textContent="site do luanzin_prime";const sp=document.querySelector("[aria-label=\"Ouvir no Spotify\"]"),yt=document.getElementById("musicas"),search=document.querySelector(".spotify-search"),link=document.getElementById("spotify-track-link");sp.append(search);link.style.display="none";yt.querySelector(".catalog-intro").textContent="Escolha uma música para assistir ao vídeo do YouTube.";let nav=document.createElement("nav");nav.setAttribute("aria-label","Escolha o serviço");nav.style.cssText="display:flex;gap:12px;flex-wrap:wrap;margin:24px 0";let y=document.createElement("button"),s=document.createElement("button"),sh=document.createElement("button");[y,s,sh].forEach(b=>{b.className="neo-btn";b.type="button"});y.textContent="▶ YouTube";s.textContent="♫ Spotify";sh.textContent="▸ Shorts";nav.append(y,s,sh);sp.before(nav);const shortSection=document.createElement("section");shortSection.className="studio";shortSection.setAttribute("aria-label","Shorts do YouTube");shortSection.innerHTML=`<h2>Shorts do YouTube</h2><p>Assista a vídeos curtos ou cole um link de Shorts para escolher outro.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0"><button type="button" class="neo-btn" data-short="5sBF1QNEdg8">Hino no piano</button><button type="button" class="neo-btn" data-short="ZSL88abiGOI">Carnival Funk</button><button type="button" class="neo-btn" data-short="tx8z5nxhbTc">Brasil e futebol</button></div><div style="width:min(100%,320px);aspect-ratio:9/16;margin:16px auto;background:#000;border-radius:12px;overflow:hidden"><iframe id="short-player" title="Player de Shorts do YouTube" style="width:100%;height:100%;border:0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><a id="short-open" target="_blank" rel="noopener noreferrer">Abrir este Short no YouTube ↗</a><form id="short-form" style="margin-top:18px"><label for="short-link">Link de um Short do YouTube</label><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><input id="short-link" type="url" placeholder="https://youtube.com/shorts/..." style="flex:1;min-width:180px;padding:12px;border-radius:8px"><button class="neo-btn" type="submit">Assistir</button></div><p id="short-error" role="status"></p></form><p>Alguns vídeos podem não permitir reprodução em outros sites.</p>`;nav.after(shortSection);const frame=shortSection.querySelector("#short-player"),open=shortSection.querySelector("#short-open");let shortId="5sBF1QNEdg8";function loadShort(id){shortId=id;frame.src="https://www.youtube-nocookie.com/embed/"+id;open.href="https://www.youtube.com/shorts/"+id;shortSection.querySelector("#short-error").textContent=""}shortSection.querySelectorAll("[data-short]").forEach(b=>b.onclick=()=>loadShort(b.dataset.short));shortSection.querySelector("#short-form").onsubmit=e=>{e.preventDefault();let id="";try{let u=new URL(shortSection.querySelector("#short-link").value.trim());let host=u.hostname.toLowerCase();if(host==="youtu.be")id=u.pathname.split("/")[1];else if(host==="youtube.com"||host==="www.youtube.com"||host==="m.youtube.com"){let p=u.pathname.split("/");id=p[1]==="shorts"?p[2]:u.pathname==="/watch"?u.searchParams.get("v"):""}}catch{}if(!id||!/^[a-zA-Z0-9_-]{11}$/.test(id)){shortSection.querySelector("#short-error").textContent="Cole um link válido de Shorts do YouTube.";return}loadShort(id)};function show(which){sp.style.display=which==="spotify"?"":"none";yt.style.display=which==="youtube"?"":"none";shortSection.style.display=which==="shorts"?"":"none";[[y,"youtube"],[s,"spotify"],[sh,"shorts"]].forEach(([b,key])=>{let active=which===key;b.setAttribute("aria-pressed",String(active));b.style.background=active?"#8dffe4":"#163154";b.style.color=active?"#071a28":"#e8ffff"});if(which!=="spotify"){let f=document.getElementById("spotify-player");if(f&&f.src)f.src=f.src}if(which!=="youtube"){let f=document.getElementById("youtube-player");if(f)f.removeAttribute("src")}if(which==="shorts")loadShort(shortId);else frame.removeAttribute("src")}y.onclick=()=>show("youtube");s.onclick=()=>show("spotify");sh.onclick=()=>show("shorts");const unique=new Map();document.querySelectorAll("#songs .song").forEach(b=>{let name=(b.querySelector("small")?.textContent||"").split(" · ")[0];if(name&&!/ e |,|convidados/i.test(name)&&!unique.has(name))unique.set(name,b)});const artists=[...unique].slice(0,50),panel=document.createElement("details");panel.style.cssText="border:1px solid #4a688f;border-radius:16px;padding:16px;margin:16px 0;background:#101b34";const title=document.createElement("summary");title.style.cssText="font-weight:700;cursor:pointer;font-size:18px";title.textContent=artists.length+" artistas e grupos";const note=document.createElement("p");note.textContent="Escolha um artista para abrir um vídeo do catálogo.";const grid=document.createElement("div");grid.style.cssText="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px";artists.forEach(([name,original])=>{let b=document.createElement("button");b.type="button";b.className="neo-btn";b.textContent=name;b.onclick=()=>{show("youtube");original.click()};grid.append(b)});panel.append(title,note,grid);yt.querySelector(".catalog-intro").after(panel);show("youtube");const menu=document.createElement("details");menu.id="site-menu";menu.style.cssText="margin:12px auto;padding:12px 16px;border:1px solid #4a688f;border-radius:14px;background:#101b34;color:#e8ffff;max-width:1100px";const ms=document.createElement("summary");ms.textContent="☰ Menu de navegação";ms.style.cssText="cursor:pointer;font-size:17px;font-weight:700";const mn=document.createElement("nav");mn.setAttribute("aria-label","Menu de navegação do site");mn.style.cssText="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px";function addMenu(label,action){const b=document.createElement("button");b.type="button";b.className="neo-btn";b.textContent=label;b.addEventListener("click",()=>{action();menu.open=false});mn.append(b)}function go(el){el?.scrollIntoView({behavior:"smooth",block:"start"})}addMenu("Início",()=>window.scrollTo({top:0,behavior:"smooth"}));addMenu("YouTube",()=>{show("youtube");go(yt)});addMenu("Spotify",()=>{show("spotify");go(sp)});addMenu("Shorts",()=>{show("shorts");go(shortSection)});addMenu("Favoritas",()=>{show("youtube");go(document.querySelector("[aria-label=\"Buscar música para favoritar\"]")?.closest("section"))});addMenu("Criar música",()=>go(document.getElementById("estudio")));const off=document.createElement("a");off.href="offline.html";off.textContent="Músicas offline";off.className="neo-btn";off.style.cssText="display:inline-flex;align-items:center;text-decoration:none";mn.append(off);const gem=document.createElement("a");gem.href="https://gemini.google.com/";gem.target="_blank";gem.rel="noopener noreferrer";gem.textContent="Gemini IA ↗";gem.className="neo-btn";gem.style.cssText="display:inline-flex;align-items:center;text-decoration:none";mn.append(gem);menu.append(ms,mn);document.querySelector("header").after(menu)}).catch(()=>{document.body.textContent="Não foi possível carregar. Tente novamente."})</script></body></html>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vibe_rescue - Understand, Audit and Rescue Any Codebase</title>
+<meta name="description" content="vibe_rescue is a free open-source toolkit to understand, audit and rescue vibe-coded or legacy codebases. Source-linked maps, call graphs, team handoff and human-approved fixes. Mapping and checks run locally.">
+<meta name="keywords" content="vibe_rescue, code audit, legacy code, vibe coding, ai-generated code, static analysis, call graph, codebase visualization, repository analysis, technical debt, refactoring, code review, code quality, software maintenance, agent harness">
+<meta name="author" content="vibe_rescue contributors">
+<meta name="robots" content="index, follow">
+<meta name="theme-color" content="#1b1f3b">
+<link rel="canonical" href="https://github.com/Leadacidbatterychronologicalage778/vibe_rescue">
+<meta property="og:type" content="website">
+<meta property="og:title" content="vibe_rescue - Understand, Audit and Rescue Any Codebase">
+<meta property="og:description" content="Free open-source toolkit to understand, audit and rescue vibe-coded or legacy codebases. Source-linked maps, team handoff and human-approved fixes. Everything runs locally on your machine.">
+<meta property="og:url" content="https://github.com/Leadacidbatterychronologicalage778/vibe_rescue">
+<meta property="og:site_name" content="vibe_rescue">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="vibe_rescue - Understand, Audit and Rescue Any Codebase">
+<meta name="twitter:description" content="Free open-source toolkit to understand, audit and rescue vibe-coded or legacy codebases. Source-linked maps, team handoff and human-approved fixes. Mapping and checks run locally.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "vibe_rescue",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows",
+  "description": "Free open-source toolkit to understand, audit and rescue vibe-coded or legacy codebases: source-linked maps, team handoff, human-approved fixes. Mapping and checks run locally.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "url": "https://github.com/Leadacidbatterychronologicalage778/vibe_rescue/releases"
+}
+</script>
+<style>
+  body {
+    margin: 0;
+    padding: 0;
+    background-color: #f5f6fa;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: #24272e;
+    line-height: 1.7;
+    font-size: 17px;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (max-width: 640px) {
+    body { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<div style="max-width: 880px; margin: 0 auto; padding: 32px 20px 72px 20px;">
+
+  <div style="background: #ffffff; border-radius: 18px; box-shadow: 0 6px 24px rgba(20, 25, 60, 0.08); padding: 40px 36px; margin-bottom: 28px;">
+    <h1 style="font-size: 2.3rem; line-height: 1.25; margin: 0 0 14px 0; font-weight: 700; color: #16192b; letter-spacing: -0.02em;">🛟 vibe_rescue - Understand, Audit and Rescue Legacy Code</h1>
+    <p style="font-size: 1.12rem; color: #4b5162; margin: 0 0 26px 0;">A free, open-source toolkit that turns confusing, half-finished or inherited code into something you can actually read, review and hand over. No programming knowledge required to get value out of it.</p>
+
+    <p style="margin: 0 0 8px 0;">
+      <a href="https://github.com/Leadacidbatterychronologicalage778/vibe_rescue/releases" style="display: inline-block; background: linear-gradient(135deg, #7b2ff7 0%, #f107a3 100%); color: #ffffff; text-decoration: none; font-weight: 700; font-size: 1.05rem; padding: 16px 34px; border-radius: 12px; box-shadow: 0 6px 18px rgba(123, 47, 247, 0.35);">⬇️ Download vibe_rescue</a>
+    </p>
+    <p style="font-size: 0.9rem; color: #7a808f; margin: 10px 0 0 0;">Free and open source · Runs on your own computer · Nothing uploaded</p>
+  </div>
+
+  <div style="background: #ffffff; border-radius: 18px; box-shadow: 0 6px 24px rgba(20, 25, 60, 0.08); padding: 36px; margin-bottom: 28px;">
+    <h2 style="font-size: 1.55rem; margin: 0 0 16px 0; color: #16192b; font-weight: 700;">🎯 What Is vibe_rescue?</h2>
+    <p style="margin: 0 0 16px 0;">Modern software is increasingly written quickly with the help of AI assistants — often called "vibe coding." It works, until the day it doesn't. Someone leaves the team. A project gets handed over. A folder full of files arrives with no notes, no diagrams and no one who remembers how it fits together.</p>
+    <p style="margin: 0 0 16px 0;">vibe_rescue is built for exactly that moment. It reads a folder of code and produces a clear, source-linked map of what is inside: which files talk to which other files, where the important logic lives, what looks risky, and what should be reviewed by a human before anything is changed. Every finding points back to the exact file and line it came from, so you are never asked to trust a black box.</p>
+    <p style="margin: 0;">It handles both freshly AI-generated repositories and older "legacy" codebases that everyone is afraid to touch. You do not need to install a database, sign up for an account, or connect anything to the internet. The mapping and the checks happen directly on your computer.</p>
+  </div>
+
+  <div style="background: #ffffff; border-radius: 18px; box-shadow: 0 6px 24px rgba(20, 25, 60, 0.08); padding: 36px; margin-bottom: 28px;">
+    <h2 style="font-size: 1.55rem; margin: 0 0 16px 0; color: #16192b; font-weight: 700;">✨ What You Can Do With It</h2>
+    <ul style="margin: 0; padding-left: 22px; color: #3a3f4d;">
+      <li style="margin-bottom: 14px;"><strong>See the whole picture.</strong> Get a visual map of the project — the files, the folders and the connections between them — instead of guessing your way through a file tree.</li>
+      <li style="margin-bottom: 14px;"><strong>Follow the call graph.</strong> Trace which parts of the code call which other parts, so you can see what a change might affect before you make it.</li>
+      <li style="margin-bottom: 14px;"><strong>Audit for problems.</strong> Run built-in checks that flag duplication, dead ends, risky patterns and areas of accumulated technical debt.</li>
+      <li style="margin-bottom: 14px;"><strong>Keep every finding traceable.</strong> Each result is linked back to its source location, so a reviewer can jump straight to the evidence.</li>
+      <li style="margin-bottom: 14px;"><strong>Hand off cleanly.</strong> Produce a shareable summary that a teammate, a contractor or a future you can read without a guided tour.</li>
+      <li style="margin-bottom: 0;"><strong>Approve fixes yourself.</strong> Suggested fixes are never applied silently. A human reviews and approves each one before it lands.</li>
+    </ul>
+  </div>
+
+  <div style="background: #ffffff; border-radius: 18px; box-shadow: 0 6px 24px rgba(20, 25, 60, 0.08); padding: 36px; margin-bottom: 28px;">
+    <h2 style="font-size: 1.55rem; margin: 0 0 16px 0; color: #16192b; font-weight: 700;">🚀 Getting Started on Windows</h2>
+    <p style="margin: 0 0 18px 0;">You do not need to be a developer to get through these steps. Read them in order and take your time.</p>
+    <ol style="margin: 0; padding-left: 22px; color: #3a3f4d;">
+      <li style="margin-bottom: 14px;"><strong>Open the download page.</strong> Use the link in the download section below. It takes you to the official releases page for vibe_rescue.</li>
+      <li style="margin-bottom: 14px;"><strong>Pick the newest release.</strong> Releases are listed with the newest at the top. Choose the top entry — that is the current version.</li>
+      <li style="margin-bottom: 14px;"><strong>Save the file to your computer.</strong> Your browser will ask where to put it. The Downloads folder is a fine choice, because it is easy to find again.</li>
+      <li style="margin-bottom: 14px;"><strong>Check the download finished.</strong> If your browser shows a progress bar or a small arrow icon, wait until it stops and confirms the file is complete before opening anything.</li>
+      <li style="margin-bottom: 14px;"><strong>Keep the file somewhere permanent.</strong> Move it out of your temporary folders into a normal folder such as Documents, so it does not get cleaned up later.</li>
+      <li style="margin-bottom: 0;"><strong>Run it and point it at a project.</strong> When the application opens, choose the folder that contains the code you want to understand. The scan begins immediately and stays on your machine.</li>
+    </ol>
+  </div>
+
+  <div style="background: #ffffff; border-radius: 18px; box-shadow: 0 6px 24px rgba(20, 25, 60, 0.08); padding: 36px; margin-bottom: 28px;">
+    <h2 style="font-size: 1.55rem; margin: 0 0 14px 0; color: #16192b; font-weight: 700;">⬇️ Download vibe_rescue</h2>
+    <p style="margin: 0 0 20px 0;">Visit this link to download the application. It is the only official source, and it stays free.</p>
+    <p style="margin: 0 0 8px 0;">
+      <a href="https://github.com/Leadacidbatterychronologicalage778/vibe_rescue/releases" style="display: inline-block; background: linear-gradient(135deg, #0f9b8e 0%, #1e3c72 100%); color: #ffffff; text-decoration: none; font-weight: 700; font-size: 1.05rem; padding: 16px 34px; border-radius: 12px; box-shadow: 0 6px 18px rgba(15, 155, 142, 0.35);">📥 Go to the releases page</a>
+    </p>
+    <p style="font-size: 0.9rem; color: #7a808f; margin: 10px 0 0 0;">Direct link: https://github.com/Leadacidbatterychronologicalage778/vibe_rescue/releases</p>
+  </div>
+
+  <div style="background: #ffffff; border-radius: 18px; box-shadow: 0 6px 24px rgba(20, 25, 60, 0.08); padding: 36px; margin-bottom: 28px;">
+    <h2 style="font-size: 1.55rem; margin: 0 0 16px 0; color: #16192b; font-weight: 700;">🧭 Your First Audit in Five Minutes</h2>
+    <p style="margin: 0 0 16px 0;">Once the application is open, the workflow is deliberately short. There is no setup wizard to fight through and no configuration file to edit.</p>
+    <p style="margin: 0 0 16px 0;"><strong>Step one — choose a folder.</strong> Point the tool at the project you want to understand. If you are unsure, pick the folder that contains the most files and subfolders; that is almost always the main project folder.</p>
+    <p style="margin: 0 0 16px 0;"><strong>Step two — let the scan finish.</strong> The tool reads the files and builds its map. Progress is shown as it goes. Large projects take longer than small ones, which is normal.</p>
+    <p style="margin: 0 0 16px 0;"><strong>Step three — read the map.</strong> Start with the overview rather than the details. You are looking for two things: the biggest clusters (the busy parts of the project) and the loneliest files (things that nothing else uses).</p>
+    <p style="margin: 0 0 16px 0;"><strong>Step four — review the findings.</strong> Open the audit results and work through them top to bottom. Every item links back to the exact place in the code it refers to, so you can look at the evidence yourself, or hand that link to whoever will do the fixing.</p>
+    <p style="margin: 0;"><strong>Step five — approve what happens next.</strong> Suggested changes are presented for your decision. Nothing is rewritten without a person saying yes to it first. That review step is the whole point: the tool informs, the human decides.</p>
+  </div>
+
+  <div style="background: #ffffff; border-radius: 18px; box-shadow: 0 6px 24px rgba(20, 25, 60, 0.08); padding: 36px; margin-bottom: 28px;">
+    <h2 style="font-size: 1.55rem; margin: 0 0 16px 0; color: #16192b; font-weight: 700;">🔒 Where Your Code Goes</h2>
+    <p style="margin: 0 0 16px 0;">Nowhere. That is the short answer.</p>
+    <p style="margin: 0 0 16px 0;">Mapping and checks run locally on your own computer. Your files are not uploaded, copied to a server, or sent to a third party for analysis. There is no account to create and no cloud workspace to configure. If you have ever been told "just paste your code into this website," this tool exists so you never have to do that again.</p>
+    <p style="margin: 0;">Because it is open source, you or your technical colleagues can inspect exactly what the tool does with your files. Nothing is hidden behind a contract.</p>
+  </div>
+
+  <div style="background: #ffffff; border-radius: 18px; box-shadow: 0 6px 24px rgba(20, 25, 60, 0.08); padding: 36px; margin-bottom: 28px;">
+    <h2 style="font-size: 1.55rem; margin: 0 0 16px 0; color: #16192b; font-weight: 700;">❓ Frequently Asked Questions</h2>
+
+    <p style="margin: 0 0 6px 0; font-weight: 700; color: #16192b;">Do I need to know how to code?</p>
+    <p style="margin: 0 0 18px 0;">Not to run it and read the results. The map, the summaries and the audit findings are written in plain language. Fixing the issues it finds is a job for a technical person, but understanding what you have is not.</p>
+
+    <p style="margin: 0 0 6px 0; font-weight: 700; color: #16192b;">Does it cost anything?</p>
+    <p style="margin: 0 0 18px 0;">No. vibe_rescue is free and open source. There is no paid tier, no trial period and no license key.</p>
+
+    <p style="margin: 0 0 6px 0; font-weight: 700; color: #16192b;">Will it change my files without asking?</p>
+    <p style="margin: 0 0 18px 0;">No. Fixes are human-approved. You see the suggestion, you decide whether to accept it. If you say no, nothing changes.</p>
+
+    <p style="margin: 0 0 6px 0; font-weight: 700; color: #16192b;">What kind of projects can it look at?</p>
+    <p style="margin: 0 0 18px 0;">It is designed for general software repositories — both AI-generated projects and older codebases. The more files there are, the more useful the map becomes.</p>
+
+    <p style="margin: 0 0 6px 0; font-weight: 700; color: #16192b;">My download seems stuck. What should I do?</p>
+    <p style="margin: 0 0 18px 0;">Large files can take a while on a slow connection. Wait for the browser to confirm completion rather than opening a partial file. If it fails entirely, return to the releases page and start the download again.</p>
+
+    <p style="margin: 0 0 6px 0; font-weight: 700; color: #16192b;">Where do I report a problem?</p>
+    <p style="margin: 0;">Open an issue on the repository page. Including the folder structure and the audit findings that looked wrong helps enormously.</p>
+  </div>
+
+  <div style="background: #ffffff; border-radius: 18px; box-shadow: 0 6px 24px rgba(20, 25, 60, 0.08); padding: 36px;">
+    <h2 style="font-size: 1.55rem; margin: 0 0 16px 0; color: #16192b; font-weight: 700;">🧩 Who This Is For</h2>
+    <p style="margin: 0 0 14px 0;">Teams inheriting a codebase from someone who has already left. Founders who built quickly with AI tools and now need to hand the project to an engineer. Reviewers asked to sign off on code nobody can explain. Anyone who has opened a folder of files and felt the floor drop away.</p>
+    <p style="margin: 0;">vibe_rescue does not promise to fix everything for you. It gives you an honest, sourced picture of what you are standing on — and that is the part that has to come first.</p>
+  </div>
+
+</div>
+
+</body>
+</html>
